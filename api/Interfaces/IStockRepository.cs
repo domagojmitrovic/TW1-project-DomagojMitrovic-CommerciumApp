@@ -10,5 +10,6 @@ public interface IStockRepository
     public Task<Stock> CreateAsync(Stock stockModel);
     public Task<Stock?> UpdateAsync(int id, UpdateStockRequestDto stockDto);
     public Task<Stock?> DeleteAsync(int id);
+    public Task<bool> StockExists(int id);
 
 }
