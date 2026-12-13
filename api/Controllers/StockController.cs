@@ -1,9 +1,7 @@
-using api.Data;
 using api.DTOs.Stock;
 using api.Interfaces;
 using api.Mappers;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace api.Controllers;
 
@@ -13,7 +11,7 @@ public class StockController : ControllerBase
 {
     private readonly IStockRepository _stockRepository;
 
-    public StockController(ApplicationDbContext context, IStockRepository stockRepository)
+    public StockController(IStockRepository stockRepository)
     {
         _stockRepository = stockRepository;
     }
@@ -26,7 +24,7 @@ public class StockController : ControllerBase
         return Ok(stocksDto);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     [ProducesResponseType<int>(StatusCodes.Status200OK)]
     public async Task <IActionResult> GetById([FromRoute] int id)
     {
@@ -50,7 +48,7 @@ public class StockController : ControllerBase
     }
 
     [HttpPut]
-    [Route("{id}")]
+    [Route("{id:int}")]
     [ProducesResponseType<int>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateStockRequestDto updateDto)
     {
@@ -65,7 +63,7 @@ public class StockController : ControllerBase
     }
 
     [HttpDelete]
-    [Route("{id}")]
+    [Route("{id:int}")]
     public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var stockModel = await _stockRepository.DeleteAsync(id);

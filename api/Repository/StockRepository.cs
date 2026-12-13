@@ -5,7 +5,7 @@ using api.Mappers;
 using api.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace api.StockRepository;
+namespace api.Repository;
 
 public class StockRepository : IStockRepository
 {
@@ -18,12 +18,12 @@ public class StockRepository : IStockRepository
 
     public async Task<List<Stock>> GetAllAsync()
     {
-        return await _context.Stocks.ToListAsync();
+        return await _context.Stocks.Include(c=>c.Comments).ToListAsync();
     }
 
     public async Task<Stock?> GetByIdAsync(int id)
     {
-        return await _context.Stocks.FirstOrDefaultAsync(s => s.Id == id);
+        return await _context.Stocks.Include(c=>c.Comments).FirstOrDefaultAsync(s => s.Id == id);
     }
 
     public async Task<Stock> CreateAsync(Stock stockModel)
@@ -41,9 +41,9 @@ public class StockRepository : IStockRepository
             return null;
         }
         
-        var updatedStock=StockMappers.ToStockFromUpdateRequest(existingStock, stockDto);
+        StockMappers.ToStockFromUpdateRequest(existingStock, stockDto);
         await _context.SaveChangesAsync();
-        return updatedStock;
+        return existingStock;
     }
 
     public async Task<Stock?> DeleteAsync(int id)
@@ -57,5 +57,10 @@ public class StockRepository : IStockRepository
         _context.Stocks.Remove(stockModel);
         await _context.SaveChangesAsync();
         return stockModel;
+    }
+
+    public async Task<bool> StockExists(int id)
+    {
+        return await _context.Stocks.AnyAsync(s => s.Id == id);
     }
 }

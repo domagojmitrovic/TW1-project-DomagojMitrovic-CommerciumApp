@@ -14,7 +14,8 @@ public static class StockMappers
             CompanyName = stockModel.CompanyName,
             Price = stockModel.Price,
             Industry = stockModel.Industry,
-            MarketCap = stockModel.MarketCap
+            MarketCap = stockModel.MarketCap,
+            Comments=stockModel.Comments.Select(c=>c.ToCommentDto()).ToList()
 
         };
     }
@@ -33,7 +34,7 @@ public static class StockMappers
         };
     }
 
-    public static Stock ToStockFromUpdateRequest(Stock stock, UpdateStockRequestDto updateStockDto)
+    public static void ToStockFromUpdateRequest(Stock stock, UpdateStockRequestDto updateStockDto)
     {
         stock.Symbol = updateStockDto.Symbol;
         stock.CompanyName = updateStockDto.CompanyName;
@@ -41,6 +42,5 @@ public static class StockMappers
         stock.Industry = updateStockDto.Industry;
         stock.MarketCap = updateStockDto.MarketCap;
         stock.Price = updateStockDto.Price;
-        return stock;
     }
 }
