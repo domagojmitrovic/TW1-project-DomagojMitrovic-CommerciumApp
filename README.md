@@ -20,6 +20,39 @@ dotnet tool install --global dotnet-ef --version 8.0.11
 ├── .env.example # template for passwords
 └── .env # your passwords (NOT committed to Git)
 
+Inside `api/`:
+
+```
+api/
+├── Controllers/   # HTTP layer: routing, status codes, DTO in/out
+├── DTOs/          # request/response shapes exposed to clients
+├── Mappers/       # static extension methods: DTO ↔ model
+├── Interfaces/    # repository contracts (registered in Program.cs)
+├── Repository/    # data access via EF Core, works only with models
+├── Models/        # EF Core entities
+├── Data/          # ApplicationDbContext
+└── Migrations/    # EF Core migrations
+```
+
+## Architecture
+
+Request flow: `Controller → (Service, planned) → Repository → Database`
+
+| Layer      | Knows DTOs | Knows models | Knows EF Core | Knows HTTP |
+| ---------- | ---------- | ------------ | ------------- | ---------- |
+| Controller | yes        | no\*         | no            | yes        |
+| Service    | yes        | yes          | no            | no         |
+| Repository | no         | yes          | yes           | no         |
+
+\* Until the service layer is added, controllers call the mappers directly.
+
+Rules:
+
+- DTOs in, DTOs out: entities are never returned to the client.
+- Repositories accept and return models only (no `using api.DTOs` / `api.Mappers`).
+- Updates load the tracked entity and copy only the editable fields onto it; never call `_context.Update()` with an object built by a mapper.
+- Input validation lives on DTOs (data annotations); `[ApiController]` returns 400 automatically. Attributes on models affect the database schema instead.
+
 ## Getting started
 
 ### 1. Container passwords
@@ -92,6 +125,23 @@ dotnet ef migrations add MigrationName
 ```bash
 dotnet run
 ```
+
+## API endpoints
+
+Swagger UI (Development): http://localhost:5029/swagger
+
+| Method | Route                    | Description                               |
+| ------ | ------------------------ | ----------------------------------------- |
+| GET    | `/api/stock`             | List stocks with comments                 |
+| GET    | `/api/stock/{id}`        | Get a stock                               |
+| POST   | `/api/stock`             | Create a stock                            |
+| PUT    | `/api/stock/{id}`        | Replace a stock's editable fields         |
+| DELETE | `/api/stock/{id}`        | Delete a stock                            |
+| GET    | `/api/comment`           | List comments                             |
+| GET    | `/api/comment/{id}`      | Get a comment                             |
+| POST   | `/api/comment/{stockId}` | Add a comment to a stock                  |
+| PUT    | `/api/comment/{id}`      | Replace title and content (both required) |
+| DELETE | `/api/comment/{id}`      | Delete a comment                          |
 
 ## pgAdmin
 

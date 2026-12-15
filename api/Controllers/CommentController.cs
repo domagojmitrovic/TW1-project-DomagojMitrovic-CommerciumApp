@@ -20,6 +20,9 @@ public class CommentController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
+        
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
      var comments= await _commentRepository.GetCommentsAsync();
      var commentDto = comments.Select(c => c.ToCommentDto());
      return Ok(commentDto);
@@ -29,6 +32,8 @@ public class CommentController : ControllerBase
     [ProducesResponseType<int>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetById([FromRoute]int id)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var comment = await _commentRepository.GetByIdAsync(id);
         if (comment == null)
         {
@@ -41,6 +46,8 @@ public class CommentController : ControllerBase
     [HttpPost("{stockId:int}")]
     public async Task<IActionResult> Create([FromRoute] int stockId,[FromBody] CreateCommentDto commentDto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         if (!await _stockRepository.StockExists(stockId))
         {
             return BadRequest("Stock does not exist");
@@ -55,6 +62,8 @@ public class CommentController : ControllerBase
     [Route(("{id:int}"))]
     public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateCommentRequestDto updateDto)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var comment = await _commentRepository.UpdateAsync(id, updateDto.ToCommentFromUpdate());
         if (comment == null)
         {
@@ -68,6 +77,8 @@ public class CommentController : ControllerBase
     [Route("{id:int}")]
     public async Task<IActionResult> Delete([FromRoute] int id)
     {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
         var commentModel = await _commentRepository.DeleteCommentAsync(id);
         if (commentModel==null)
         {

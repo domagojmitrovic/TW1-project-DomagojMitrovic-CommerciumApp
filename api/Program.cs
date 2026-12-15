@@ -2,9 +2,6 @@ using api.Data;
 using api.Interfaces;
 using api.Repository;
 using Microsoft.EntityFrameworkCore;
-using DotNetEnv;
-
-Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
