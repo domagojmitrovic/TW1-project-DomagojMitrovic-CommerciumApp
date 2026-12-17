@@ -23,9 +23,9 @@ public class CommentController : ControllerBase
         
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
-     var comments= await _commentRepository.GetCommentsAsync();
-     var commentDto = comments.Select(c => c.ToCommentDto());
-     return Ok(commentDto);
+        var comments= await _commentRepository.GetCommentsAsync();
+        var commentDto = comments.Select(c => c.ToCommentDto());
+        return Ok(commentDto);
     }
 
     [HttpGet("{id:int}")]
